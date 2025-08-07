@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import TRPCProvider from "@/app/_trpc/TRPCProvider";
+
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,12 +24,25 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // =================================================================================
+  // HƯỚNG DẪN:
+  // Để toàn bộ ứng dụng Next.js App Router có thể sử dụng tRPC hooks (useQuery, useMutation, ...)
+  // và tận dụng sức mạnh của TanStack Query (caching, refetch, ...),
+  // bạn PHẢI bọc toàn bộ <children> trong <TRPCProvider> ở cấp cao nhất (thường là layout.tsx).
+  //
+  // Nếu không bọc, các component con sẽ không thể gọi API tRPC một cách typesafe!
+  //
+  // Chỉ cần làm đúng như ví dụ dưới đây là mọi Client Component bên trong đều dùng được tRPC hooks.
+  // =================================================================================
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        {/* Bọc toàn bộ app trong TRPCProvider để các component con dùng được tRPC hooks */}
+        <TRPCProvider>
+          {children}
+        </TRPCProvider>
       </body>
     </html>
   );
